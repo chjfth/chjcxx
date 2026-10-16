@@ -1,7 +1,7 @@
 #ifndef __commdefs_h_
 #define __commdefs_h_
 #define __commdefs_h_created_ 20021128
-#define __commdefs_h_updated_ 20260713
+#define __commdefs_h_updated_ 20261016
 
 /**************************************************************************
 
@@ -244,7 +244,7 @@ inline int RangeOffset_pon(int start, int end_, int offset)
 	// From AmHotkey.ahk NewCoordFromHint()
 	// PoN: offset can be Positive or Negative. If negative, it is counted from end_.
 
-	if(offset>0)
+	if(offset>=0)
 		return start + offset;
 	else
 		return end_ + offset;
