@@ -68,9 +68,8 @@ EditboxKAF_err Editbox_DisableKbdAdjustFloatnum(HWND hEdit);
 // <<< Include headers required by this lib's implementation
 
 
-#ifndef Editbox_EnableKbdAdjustFloatnum_DEBUG
-#include <CHHI_vaDBG_hide.h>
-#endif
+#define   vaDBG_MAX_LEVEL      Editbox_EnableKbdAdjustFloatnum_DEBUG
+#include <CHHI_vaDBG_enter.h>  // obscure some vaDBG functions
 
 
 /*
@@ -668,10 +667,9 @@ EditboxKAF_err Editbox_DisableKbdAdjustFloatnum(HWND hEdit)
 }
 
 
+#undef   vaDBG_MAX_LEVEL
+#include <CHHI_vaDBG_leave.h>  // reinstate all vaDBG functions
 
-#ifndef Editbox_EnableKbdAdjustFloatnum_DEBUG
-#include <CHHI_vaDBG_show.h>
-#endif
 
 #endif // [IMPL]
 
