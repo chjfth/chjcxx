@@ -1,7 +1,7 @@
 #ifndef __CHHI__JULayout2_h_
 #define __CHHI__JULayout2_h_
 #define __CHHI__JULayout2_h_created_ 20260223 
-#define __CHHI__JULayout2_h_updated_ 20260624
+#define __CHHI__JULayout2_h_updated_ 20261129
 
 
 /******************************************************************************
@@ -191,9 +191,8 @@ private:
 // [IMPL] //
 
 
-#ifndef JULayout2_DEBUG
-#include <CHHI_vaDBG_hide.h>
-#endif
+#define  vaDBG_MAX_LEVEL       JULayout2_DEBUG
+#include <CHHI_vaDBG_enter.h>  // obscure some vaDBG functions
 
 
 const TCHAR JULayout::s_sigSubclass[] = _T("sig_JULayout");
@@ -675,9 +674,9 @@ inline POINT GetOffset_from_child1_to_child2(HWND hwnd1, HWND hwnd2)
 }
 
 
-#ifndef JULayout2_DEBUG
-#include <CHHI_vaDBG_show.h>
-#endif
+#undef   vaDBG_MAX_LEVEL
+#include <CHHI_vaDBG_leave.h>  // reinstate all vaDBG functions
+
 
 #endif   // JULayout2_IMPL
 
