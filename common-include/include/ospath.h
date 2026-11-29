@@ -1,7 +1,7 @@
 #ifndef __CHHI__ospath_h_
 #define __CHHI__ospath_h_
 #define __CHHI__ospath_h_created_ 20260418
-#define __CHHI__ospath_h_updated_ 20261020
+#define __CHHI__ospath_h_updated_ 20261129
 
 #include <ps_TCHAR.h>
 #include <sdring.h>
@@ -200,10 +200,8 @@ bool switch_to_exedir();
 
 
 
-
-#ifndef ospath_DEBUG
-#include <CHHI_vaDBG_hide.h> // Suppress/invalidate vaDBG macros, from now on
-#endif
+#define  vaDBG_MAX_LEVEL       ospath_DEBUG
+#include <CHHI_vaDBG_enter.h>  // obscure some vaDBG functions
 
 
 ////////////////////////////////////////////////////////////////////////////
@@ -572,9 +570,8 @@ Sdring fullpath_to_rela(const TCHAR *basedir, const TCHAR *tofullpath,
 
 
 
-#ifndef ospath_DEBUG
-#include <CHHI_vaDBG_show.h> // Now restore vaDBG macros
-#endif
+#undef   vaDBG_MAX_LEVEL
+#include <CHHI_vaDBG_leave.h>  // reinstate all vaDBG functions
 
 
 #endif // [IMPL]

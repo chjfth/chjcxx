@@ -1,7 +1,7 @@
 #ifndef __CHHI__Editbox_EnableKbdAdjustFloatnum_h_
 #define __CHHI__Editbox_EnableKbdAdjustFloatnum_h_
 #define __CHHI__Editbox_EnableKbdAdjustFloatnum_h_created_ 20260317
-#define __CHHI__Editbox_EnableKbdAdjustFloatnum_h_updated_ 20260517
+#define __CHHI__Editbox_EnableKbdAdjustFloatnum_h_updated_ 20261129
 
 // This file is modified from Editbox_EnableKbdAdjustNumber.h
 
@@ -565,6 +565,8 @@ EditboxKAF_err _Editbox_EnableKbdAdjustFloatnum(HWND hEdit,
 	if(!peeker)
 		return EditboxKAF_Unknown;
 
+	vaDBG1(_T("EditboxKAF peeker object(@%p) created for HWND=0x%X"), peeker, Ptr2Uint(hEdit));
+
 	EditboxKAF_err err2 =
 		peeker->ctor_params(min_val, max_val, step_val, szfmt, is_wrap_around, szHelpText);
 	if(err2)
@@ -591,7 +593,12 @@ EditboxKAF_err _Editbox_DisableKbdAdjustFloatnum(HWND hEdit)
 	if(err==CxxWindowSubclass::E_NotExist)
 		return EditboxKAF_NotEnabledYet;
 	
+	vaDBG1(_T("EditboxKAF peeker object(@%p) being deleted for HWND=0x%X"), peeker, Ptr2Uint(hEdit));
+
 	peeker->DetachHwnd(true);
+
+	Dlgtte_err tterr = Dlgtte_RemoveTooltip(hEdit);
+	assert(!tterr);
 
 	return EditboxKAF_Succ;
 }

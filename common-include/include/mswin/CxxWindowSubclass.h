@@ -200,9 +200,9 @@ CxxWindowSubclass::FetchCxxobjFromHwnd(HWND hwnd, const TCHAR *sigstr, BOOL is_c
 // <<< Include headers required by this lib's implementation
 
 
-#ifndef CxxWindowSubclass_DEBUG
-#include <CHHI_vaDBG_hide.h>
-#endif
+#define  vaDBG_MAX_LEVEL       CxxWindowSubclass_DEBUG
+#include <CHHI_vaDBG_enter.h>  // obscure some vaDBG functions
+
 
 // [2025-06-06] Note: We use SetWindowSubclass to store CxxWindowSubclass pointer as 
 // user context. And we use SetProp/GetProp to associate the very CxxWindowSubclass pointer 
@@ -486,9 +486,9 @@ CxxWindowSubclass::FetchCxxobjFromHwnd_as_partial(HWND hwnd, const TCHAR *sigstr
 
 
 
-#ifndef CxxWindowSubclass_DEBUG
-#include <CHHI_vaDBG_show.h>
-#endif
+#undef   vaDBG_MAX_LEVEL
+#include <CHHI_vaDBG_leave.h>  // reinstate all vaDBG functions
+
 
 #endif // [IMPL]
 

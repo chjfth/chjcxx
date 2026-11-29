@@ -163,9 +163,9 @@ ___                 _                           _        _   _
 #include <_MINMAX_.h>
 #include <snTprintf.h>
 
-#ifndef RECTxy_DEBUG
-#include <CHHI_vaDBG_hide.h> // Suppress/invalidate vaDBG macros, from now on
-#endif
+
+#define  vaDBG_MAX_LEVEL       RECTxy_DEBUG
+#include <CHHI_vaDBG_enter.h>  // obscure some vaDBG functions
 
 
 TCHAR* RECTtext(const RECT &r, TCHAR textbuf[], int buflen)
@@ -348,9 +348,8 @@ bool getRectOverlap(const Rect_st& rect1, const Rect_st& rect2, Rect_st *pOvlp)
 
 
 
-#ifndef RECTxy_DEBUG
-#include <CHHI_vaDBG_show.h> // Now restore vaDBG macros
-#endif
+#undef   vaDBG_MAX_LEVEL
+#include <CHHI_vaDBG_leave.h>  // reinstate all vaDBG functions
 
 
 #endif // [IMPL]

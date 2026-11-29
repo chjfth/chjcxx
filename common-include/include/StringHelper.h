@@ -1,7 +1,7 @@
 #ifndef __CHHI__StringHelper_h_
 #define __CHHI__StringHelper_h_
 #define __CHHI__StringHelper_h_created_ 20250426
-#define __CHHI__StringHelper_h_updated_ 20260908
+#define __CHHI__StringHelper_h_updated_ 20261129
 
 
 #include <assert.h>
@@ -653,9 +653,8 @@ bool StrEndsWith(const TCHAR *slong, const TCHAR *sshort, bool case_sensitive=tr
 
 
 
-#ifndef StringHelper_DEBUG
-#include <CHHI_vaDBG_hide.h> // Suppress/invalidate vaDBG macros, from now on
-#endif
+#define  vaDBG_MAX_LEVEL       StringHelper_DEBUG
+#include <CHHI_vaDBG_enter.h>  // obscure some vaDBG functions
 
 
 ////////////////////////////////////////////////////////////////////////////
@@ -810,9 +809,8 @@ bool StrEndsWith(const TCHAR *slong, const TCHAR *sshort, bool case_sensitive)
 
 
 
-#ifndef StringHelper_DEBUG
-#include <CHHI_vaDBG_show.h> // Now restore vaDBG macros
-#endif
+#undef   vaDBG_MAX_LEVEL
+#include <CHHI_vaDBG_leave.h>  // reinstate all vaDBG functions
 
 
 #endif // [IMPL]

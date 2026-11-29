@@ -96,9 +96,8 @@ static inline Dlgtte_err Dlgtte_EnableStaticUsageTooltip(HWND hwndCtl, const TCH
 // <<< Include headers required by this lib's implementation
 
 
-#ifndef DlgTooltipEasy_DEBUG
-#include <CHHI_vaDBG_hide.h>
-#endif
+#define  vaDBG_MAX_LEVEL       DlgTooltipEasy_DEBUG
+#include <CHHI_vaDBG_enter.h>  // obscure some vaDBG functions
 
 
 /*
@@ -1256,9 +1255,9 @@ Dlgtte_err Dlgtte_ShowContentTooltip(HWND hwndCtl, bool is_show)
 
 
 
-#ifndef DlgTooltipEasy_DEBUG
-#include <CHHI_vaDBG_show.h>
-#endif
+#undef   vaDBG_MAX_LEVEL
+#include <CHHI_vaDBG_leave.h>  // reinstate all vaDBG functions
+
 
 #endif // [IMPL]
 

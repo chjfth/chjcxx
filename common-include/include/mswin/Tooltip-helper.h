@@ -178,9 +178,8 @@ private:
 // <<< Include headers required by this lib's implementation
 
 
-#ifndef TooltipHelper_DEBUG
-#include <CHHI_vaDBG_hide.h> // Suppress/invalidate vaDBG macros, from now on
-#endif
+#define  vaDBG_MAX_LEVEL       TooltipHelper_DEBUG
+#include <CHHI_vaDBG_enter.h>  // obscure some vaDBG functions
 
 
 CTooltipSimple::CTooltipSimple()
@@ -306,9 +305,8 @@ bool CTooltipSimple::vlShow(ShowWhere_et where, const POINT *pt, const TCHAR *sz
 
 
 
-#ifndef TooltipHelper_DEBUG
-#include <CHHI_vaDBG_show.h> // Now restore vaDBG macros
-#endif
+#undef   vaDBG_MAX_LEVEL
+#include <CHHI_vaDBG_leave.h>  // reinstate all vaDBG functions
 
 
 #endif // [IMPL]

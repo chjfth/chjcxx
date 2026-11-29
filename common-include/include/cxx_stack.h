@@ -1,7 +1,7 @@
 #ifndef __CHHI__cxx_stack_h_
 #define __CHHI__cxx_stack_h_
 #define __CHHI__cxx_stack_h_created_ 20260506
-#define __CHHI__cxx_stack_h_updated_ 20260520
+#define __CHHI__cxx_stack_h_updated_ 20261129
 
 
 #include <CxxVerCheck.h>
@@ -326,9 +326,8 @@ int stack<TU>::Enumor::next(TU **ppValue)
 
 
 
-#ifndef cxx_stack_DEBUG
-#include <CHHI_vaDBG_hide.h> // Suppress/invalidate vaDBG macros, from now on
-#endif
+#define vaDBG_MAX_LEVEL      cxx_stack_DEBUG
+#include <CHHI_vaDBG_enter.h>
 
 
 ////////////////////////////////////////////////////////////////////////////
@@ -349,9 +348,8 @@ namespace chjds {
 
 
 
-#ifndef cxx_stack_DEBUG
-#include <CHHI_vaDBG_show.h> // Now restore vaDBG macros
-#endif
+#undef   vaDBG_MAX_LEVEL
+#include <CHHI_vaDBG_leave.h>
 
 
 #endif // [IMPL]

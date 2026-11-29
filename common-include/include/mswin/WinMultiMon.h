@@ -69,9 +69,8 @@ RECT mumo_PlaceRectInsideScreen(const RECT& urect,
 // <<< Include headers required by this lib's implementation
 
 
-#ifndef WinMultiMon_DEBUG
-#include <CHHI_vaDBG_hide.h>
-#endif
+#define  vaDBG_MAX_LEVEL       WinMultiMon_DEBUG
+#include <CHHI_vaDBG_enter.h>  // obscure some vaDBG functions
 
 /*
     ____       _             __                                                                
@@ -436,9 +435,9 @@ RECT mumo_PlaceRectInsideScreen(const RECT& urect, bool allow_straddle, bool all
 }
 
 
-#ifndef WinMultiMon_DEBUG
-#include <CHHI_vaDBG_show.h>
-#endif
+#undef   vaDBG_MAX_LEVEL
+#include <CHHI_vaDBG_leave.h>  // reinstate all vaDBG functions
+
 
 #endif // [IMPL]
 

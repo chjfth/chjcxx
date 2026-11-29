@@ -1,5 +1,8 @@
-#ifndef __CHHI__Editbox_EnableKbdAdjustIntnum_h_20250326_20260317_
-#define __CHHI__Editbox_EnableKbdAdjustIntnum_h_20250326_20260317_
+#ifndef __CHHI__Editbox_EnableKbdAdjustIntnum_h_
+#define __CHHI__Editbox_EnableKbdAdjustIntnum_h_
+#define __CHHI__Editbox_EnableKbdAdjustIntnum_h_created_ 20260317
+#define __CHHI__Editbox_EnableKbdAdjustIntnum_h_updated_ 20261129
+
 
 #include <windows.h>
 
@@ -58,9 +61,8 @@ EditboxKAN_err Editbox_DisableKbdAdjustIntnum(HWND hEdit);
 // <<< Include headers required by this lib's implementation
 
 
-#ifndef Editbox_EnableKbdAdjustIntnum_DEBUG
-#include <CHHI_vaDBG_hide.h>
-#endif
+#define   vaDBG_MAX_LEVEL      Editbox_EnableKbdAdjustIntnum_DEBUG
+#include <CHHI_vaDBG_enter.h>  // obscure some vaDBG functions
 
 
 /*
@@ -530,6 +532,8 @@ EditboxKAN_err _Editbox_EnableKbdAdjustIntnum(HWND hEdit,
 	if(!peeker)
 		return EditboxKAN_Unknown;
 
+	vaDBG1(_T("EditboxKAN peeker object(@%p) created for HWND=0x%X"), peeker, Ptr2Uint(hEdit));
+
 	EditboxKAN_err err2 =
 		peeker->ctor_params(min_val, max_val, step_val, is_wrap_around, pad_zeros);
 	if(err2)
@@ -552,6 +556,8 @@ EditboxKAN_err _Editbox_DisableKbdAdjustIntnum(HWND hEdit)
 	if(err==CxxWindowSubclass::E_NotExist)
 		return EditboxKAN_NotEnabledYet;
 	
+	vaDBG1(_T("EditboxKAN peeker object(@%p) being deleted for HWND=0x%X"), peeker, Ptr2Uint(hEdit));
+
 	peeker->DetachHwnd(true);
 
 	return EditboxKAN_Succ;
@@ -588,9 +594,8 @@ EditboxKAN_err Editbox_DisableKbdAdjustIntnum(HWND hEdit)
 
 
 
-#ifndef Editbox_EnableKbdAdjustIntnum_DEBUG
-#include <CHHI_vaDBG_show.h>
-#endif
+#undef   vaDBG_MAX_LEVEL
+#include <CHHI_vaDBG_leave.h>  // reinstate all vaDBG functions
 
 #endif // [IMPL]
 
