@@ -1,5 +1,7 @@
-#ifndef __Combobox_EnableWideDrop_h_20250708_20260311_
-#define __Combobox_EnableWideDrop_h_20250708_20260311_
+#ifndef __Combobox_EnableWideDrop_h_
+#define __Combobox_EnableWideDrop_h_
+#define __Combobox_EnableWideDrop_h_created 20250708
+#define __Combobox_EnableWideDrop_h_updated 20261130
 
 #include <windows.h>
 
@@ -48,9 +50,8 @@ DlgboxCbw_err Dlgbox_DisableComboboxWideDrop(HWND hdlg);
 // <<< Include headers required by this lib's implementation
 
 
-#ifndef Combobox_EnableWideDrop_DEBUG
-#include <CHHI_vaDBG_hide.h>
-#endif
+#define  vaDBG_MAX_LEVEL       Combobox_EnableWideDrop_DEBUG
+#include <CHHI_vaDBG_enter.h>  // obscure some vaDBG functions
 
 
 /*
@@ -366,9 +367,9 @@ DlgboxCbw_err Dlgbox_DisableComboboxWideDrop(HWND hdlg)
 }
 
 
-#ifndef Combobox_EnableWideDrop_DEBUG
-#include <CHHI_vaDBG_show.h>
-#endif
+#undef   vaDBG_MAX_LEVEL
+#include <CHHI_vaDBG_leave.h>  // reinstate all vaDBG functions
+
 
 #endif // [IMPL]
 

@@ -1,5 +1,8 @@
-#ifndef __CHHI_JAutoBuf_h_20250703_20260312_
-#define __CHHI_JAutoBuf_h_20250703_20260312_
+#ifndef __CHHI_JAutoBuf_h_
+#define __CHHI_JAutoBuf_h_
+#define __CHHI_JAutoBuf_h_created_ 20250703
+#define __CHHI_JAutoBuf_h_updated_ 20261130
+
 /******************************************************************************
 Module:  JAutoBuf.h
 Notices: Copyright (c) 2000 Jeffrey Richter
@@ -313,9 +316,8 @@ bool abIsEmptyString(const TAutobuf &ab)
 // <<< Include headers required by this lib's implementation
 
 
-#ifndef JAutoBuf_DEBUG
-#include <CHHI_vaDBG_hide.h>
-#endif
+#define  vaDBG_MAX_LEVEL       JAutoBuf_DEBUG
+#include <CHHI_vaDBG_enter.h>  // obscure some vaDBG functions
 
 ///////////////////////////////////////////////////////////////////////////////
 
@@ -427,9 +429,10 @@ void JAutoBufBase::_base_move_assignment(JAutoBufBase& old)
 
 ///////////////////////////////////////////////////////////////////////////////
 
-#ifndef JAutoBuf_DEBUG
-#include <CHHI_vaDBG_show.h>
-#endif
+
+#undef   vaDBG_MAX_LEVEL
+#include <CHHI_vaDBG_leave.h>  // reinstate all vaDBG functions
+
 
 #endif   // [IMPL]
 

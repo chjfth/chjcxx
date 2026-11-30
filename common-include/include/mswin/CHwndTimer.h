@@ -1,7 +1,7 @@
 #ifndef __CHwndTimer_h_
 #define __CHwndTimer_h_
 #define __CHwndTimer_h_created_ 20250707
-#define __CHwndTimer_h_updated_ 20260610
+#define __CHwndTimer_h_updated_ 20261130
 
 #include <CxxVerCheck.h>
 // No .cpp, try to keep all functions inline.
@@ -41,6 +41,11 @@ public:
 		return StartPeriodicWork(hwnd, interval_millisec, action_now, DuraTimespan, 0, dura_millisec);
 	}
 
+	void StartTimer(HWND hwnd, int interval_millisec) // StartTimer(): simple old name
+	{
+		StartPeriodicWorkN(hwnd, interval_millisec, false, -1);
+	}
+
 	// Old name: StartTimerOnce
 	void StartDelayedWork(HWND hwnd, int interval_millisec)
 	{
@@ -73,11 +78,13 @@ public:
 protected:
 	enum Duration_et { DuraCount = 0, DuraTimespan = 1 };
 
-	// Old name: StartTimer()
 	void StartPeriodicWork(HWND hwnd, int interval_millisec, bool action_now,
 		 Duration_et duratype, int need_count, DWORD dura_millisec)
 	{
 		// (duratype==DuraCount && need_count==-1) means infinite count
+
+		// [2026-11-30] need_count is meaningful only for duratype==DuraCount;
+		// dura_millisec is meaningful only for duratype==DuraTimespan.
 
 		if(duratype==DuraCount && need_count==0)
 		{

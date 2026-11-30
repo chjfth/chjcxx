@@ -11,9 +11,9 @@
 // <<< Include headers required by this lib's implementation
 
 
-#ifndef InterpretConst_DEBUG
-#include <CHHI_vaDBG_hide.h> // Now hide vaDBG macro
-#endif
+#define  vaDBG_MAX_LEVEL       InterpretConst_DEBUG
+#include <CHHI_vaDBG_enter.h>  // obscure some vaDBG functions
+
 
 
 namespace itc {
@@ -646,7 +646,6 @@ CONSTVAL_t CInterpretConst::NamesToVal(const TCHAR *names, bool *p_is_err) const
 
 
 
-#ifndef InterpretConst_DEBUG
-#include <CHHI_vaDBG_show.h> // Now restore vaDBG macro
-#endif
+#undef   vaDBG_MAX_LEVEL
+#include <CHHI_vaDBG_leave.h>  // reinstate all vaDBG functions
 
