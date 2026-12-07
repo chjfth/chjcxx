@@ -1,7 +1,7 @@
 #ifndef __DlgTooltipEasy_h_
 #define __DlgTooltipEasy_h_
 #define __DlgTooltipEasy_h_created_ 20250707
-#define __DlgTooltipEasy_h_updated_ 20260912
+#define __DlgTooltipEasy_h_updated_ 20261207
 
 #include <tchar.h>
 #include <windows.h>
@@ -597,6 +597,7 @@ LRESULT
 CHottoolSubsi::in_SubWndProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam, bool *pMsgDone)
 {
 	assert(m_hwnd==hwnd);
+	HWND hUic = hwnd;
 
 	*pMsgDone = false;
 
@@ -616,11 +617,14 @@ CHottoolSubsi::in_SubWndProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam,
 
 			if (m_pTooltipMan->m_suppress_content_tip_once)
 			{
-				// Purpose: If user click content-tooltip-window itself to close the tooltip, 
+				// Purpose: If user clicks content-tooltip-window itself to close the tooltip, 
 				// the focus goes back to the hottool. This time we will not show up that
 				// tooltip repeatedly. 
 
 				m_pTooltipMan->m_suppress_content_tip_once = false;
+
+				vaDBG2(_T("Uic=0x%X [m_suppress_content_tip_once=false]"), PtrToUint(hUic));
+
 				return 0;
 			}
 
@@ -635,9 +639,20 @@ CHottoolSubsi::in_SubWndProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam,
 				// We get here if user clicks on the content-tooltip.
 				// According to our design, that click will close(=hide) the tooltip.
 				m_pTooltipMan->m_suppress_content_tip_once = true;
+
+				vaDBG2(_T("User clicks on content-tooltip, in order to hide it. Uic=0x%X [m_suppress_content_tip_once=true]"), PtrToUint(hUic));
 			}
 
 			ShowContentTooltip(false);
+		}
+		else if(uMsg==WM_KEYDOWN)
+		{
+			if(wParam==VK_ESCAPE)
+			{
+				// [2026-12-07] We cannot see VK_ESCAPE, bcz swallowed by DlgMan.
+				vaDBG2(_T("User press ESC to dismiss content-tooltip. Uic=0x%X"), PtrToUint(hUic));
+//				ShowContentTooltip(false);
+			}
 		}
 	
 	} // m_hwndttContent is true
@@ -780,7 +795,7 @@ CTooltipMan::SubWndProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 				CxxWindowSubclass::FetchCxxobjFromHwnd<CHottoolSubsi>(
 					hwndUic, sig_EasyHottool, FALSE);
 
-			vaDBG2(_T("TTN_NEEDTEXT from hwndTooltip=0x%X for Uic=0x%X."), hwndTooltip, hwndUic);
+			vaDBG2(_T("TTN_NEEDTEXT from hwndTooltip=0x%X for Uic=0x%X."), PtrToUint(hwndTooltip), PtrToUint(hwndUic));
 
 			if(phot)
 			{
@@ -820,12 +835,12 @@ CTooltipMan::SubWndProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 				
 				RECT rcInit = {}; 
 				GetWindowRect(hwndTooltip, &rcInit);
-				vaDBG2(_T("TTN_SHOW from 0x%X,  init-Rect=%s"), hwndTooltip, RECTtext(rcInit, rctext));
+				vaDBG2(_T("TTN_SHOW from 0x%X,  init-Rect=%s"), PtrToUint(hwndTooltip), RECTtext(rcInit, rctext));
 
 				CHottoolSubsi *phot = (CHottoolSubsi*)SendMessage(hwndUic, s_MSG_GetSubclassCxxObj, 0, 0);
 				RECT &rcFinal = phot->m_rcFinal;
 
-				vaDBG2(_T("TTN_SHOW from 0x%X, final-Rect=%s"), hwndTooltip, RECTtext(rcFinal, rctext));
+				vaDBG2(_T("TTN_SHOW from 0x%X, final-Rect=%s"), PtrToUint(hwndTooltip), RECTtext(rcFinal, rctext));
 
 				if (rcFinal.left != CHottoolSubsi::OffScreenPosX) // rcFinal has valid value
 				{
@@ -874,6 +889,14 @@ CTooltipMan::SubWndProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 	{
 		// Seems we cannot see this on a standard dialogbox.
 		vaDBG2(_T("CTooltipMan::SubWndProc() sees WM_KILLFOCUS"));
+	}
+	else if (uMsg == WM_KEYDOWN)
+	{
+		if(wParam==VK_ESCAPE)
+		{
+			// [2026-12-07] We cannot see VK_ESCAPE, bcz swallowed by DlgMan.
+			vaDBG2(_T("CTooltipMan sees WM_KEYDOWN, VK=%d"), wParam);
+		}
 	}
  	else if (uMsg == s_MSG_GetSubclassCxxObj)
  	{
@@ -982,7 +1005,7 @@ CTooltipMan::DelUic(HWND hwndUic)
 
 		this->DetachHwnd(true);
 
-		vaDBG1(_T("[-]In CTooltipMan::DelUic(), destroyed CTooltipMan=%p "), this);
+		vaDBG1(_T("[-]In CTooltipMan::DelUic(), destroyed CTooltipMan@%p "), this);
 	}
 
 	return E_Success;
@@ -1113,12 +1136,12 @@ Dlgtte_err Dlgtte_EnableTooltip(HWND hwndCtl,
 
 	if (err == CxxWindowSubclass::E_Success)
 	{
-		vaDBG1(_T("[+]Dlgtte_EnableTooltip(hwndCtl=0x%X) hwndParent=0x%X, created CTooltipMan=%p."), 
+		vaDBG1(_T("[+]Dlgtte_EnableTooltip(hwndCtl=0x%X) hwndParent=0x%X, created CTooltipMan@%p."), 
 			PtrToUint(hwndCtl), PtrToUint(hdlg), ptm);
 	}
 	else if (err == CxxWindowSubclass::E_Existed)
 	{
-		vaDBG2(_T("   Dlgtte_EnableTooltip(hwndCtl=0x%X) hwndParent=0x%X, existed CTooltipMan=%p."),
+		vaDBG2(_T("   Dlgtte_EnableTooltip(hwndCtl=0x%X) hwndParent=0x%X, existed CTooltipMan@%p."),
 			PtrToUint(hwndCtl), PtrToUint(hdlg), ptm);
 	}
 	else
