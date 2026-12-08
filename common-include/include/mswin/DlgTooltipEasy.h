@@ -1,7 +1,7 @@
 #ifndef __DlgTooltipEasy_h_
 #define __DlgTooltipEasy_h_
 #define __DlgTooltipEasy_h_created_ 20250707
-#define __DlgTooltipEasy_h_updated_ 20261207
+#define __DlgTooltipEasy_h_updated_ 20261208
 
 #include <tchar.h>
 #include <windows.h>
@@ -183,8 +183,50 @@ public:
 		
 		if (MsgDone)
 			return lre;
-		else
-			return DefSubclassProc(hwnd, uMsg, wParam, lParam);
+
+		if(m_omit_ESC_once && uMsg==WM_CHAR && wParam==VK_ESCAPE)
+		{
+			// [2026-12-08] This `if` is triggered by belowing `if(uMsg==WM_GETDLGCODE){...}` code.
+
+			m_omit_ESC_once = false;
+
+			// Here, we do NOT pass down ESC WM_CHAR message to DefSubclassProc(),
+			// otherwise, single-line editbox's stock WndProc() will 
+			// see VK_ESCAPE(0x1B) as "bad CHAR", and a Ding sound will alert.
+			// We do not want to hear that Ding sound.
+			return 0; 
+		}
+
+		lre = DefSubclassProc(hwnd, uMsg, wParam, lParam);
+
+		// [2026-12-08] Here we check WM_GETDLGCODE and respond with DLGC_WANTALLKEYS,
+		// so that, when [a single-line editbox is used in a dlgbox and content-tooltip is
+		// displayed for that editbox], user can press ESC to dismiss the content-tooltip.
+
+		if(m_showing_content_tip)
+		{
+			UINT vkcode = (UINT)wParam;
+			if(uMsg==WM_GETDLGCODE)
+			{
+				UINT dlgc = (UINT)lre;
+
+				if(vkcode==VK_ESCAPE && (dlgc & DLGC_WANTALLKEYS)==0)
+				{
+					lre |= DLGC_WANTALLKEYS;
+					m_omit_ESC_once = true;
+
+					vaDBG2(_T("Hottool(0x%X) See WM_GETDLGCODE querying for ESC key, we append DLGC_WANTALLKEYS(0x%X) to answering code. (answer=0x%X)"), 
+						PtrToUint(hwnd), DLGC_WANTALLKEYS, lre);
+				}
+			}
+			else if(uMsg==WM_KEYDOWN && vkcode==VK_ESCAPE)
+			{
+				vaDBG2(_T("Hottool(0x%X)User pressed ESC to dismiss content-tooltip."), PtrToUint(hwnd));
+				ShowContentTooltip(false);
+			}
+		}
+
+		return lre;
 	}
 	
 	void AssignCallback(CTooltipMan *pTooltipMan, const GetTextCallbacks_st &gtcb)
@@ -298,6 +340,9 @@ private:
 
 	UINT m_origWinstyle; // used by "static" SS_NOTIFY
 	// UINT m_origExWinstyle; // unused yet
+
+	bool m_showing_content_tip;
+	bool m_omit_ESC_once;
 };
 
 CHottoolSubsi::CHottoolSubsi()
@@ -315,6 +360,11 @@ CHottoolSubsi::CHottoolSubsi()
 	Clear_rcFinal();
 
 	m_timeridHideUsageTip = 0;
+
+	m_origWinstyle = 0;
+
+	m_showing_content_tip = false;
+	m_omit_ESC_once = false;
 }
 
 CHottoolSubsi::~CHottoolSubsi()
@@ -482,6 +532,8 @@ CHottoolSubsi::ShowContentTooltip(bool is_show)
 		vaDBG2(_T("Hottool(0x%X) Will hide Content tooltip."), PtrToUint(hUic));
 
 		SendMessage(hwndTooltip, TTM_TRACKACTIVATE, FALSE, (LPARAM)&ti);
+
+		m_showing_content_tip = false;
 		return Dlgtte_Succ;
 	}
 
@@ -580,6 +632,7 @@ CHottoolSubsi::ShowContentTooltip(bool is_show)
 	else
 		SetTimer(hdlg, (UINT_PTR)this, 1000, Delayed_ToggleActivateContentTooltip);
 
+	m_showing_content_tip = true;
 	return Dlgtte_Succ;
 }
 
@@ -644,15 +697,6 @@ CHottoolSubsi::in_SubWndProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam,
 			}
 
 			ShowContentTooltip(false);
-		}
-		else if(uMsg==WM_KEYDOWN)
-		{
-			if(wParam==VK_ESCAPE)
-			{
-				// [2026-12-07] We cannot see VK_ESCAPE, bcz swallowed by DlgMan.
-				vaDBG2(_T("User press ESC to dismiss content-tooltip. Uic=0x%X"), PtrToUint(hUic));
-//				ShowContentTooltip(false);
-			}
 		}
 	
 	} // m_hwndttContent is true
@@ -889,14 +933,6 @@ CTooltipMan::SubWndProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam)
 	{
 		// Seems we cannot see this on a standard dialogbox.
 		vaDBG2(_T("CTooltipMan::SubWndProc() sees WM_KILLFOCUS"));
-	}
-	else if (uMsg == WM_KEYDOWN)
-	{
-		if(wParam==VK_ESCAPE)
-		{
-			// [2026-12-07] We cannot see VK_ESCAPE, bcz swallowed by DlgMan.
-			vaDBG2(_T("CTooltipMan sees WM_KEYDOWN, VK=%d"), wParam);
-		}
 	}
  	else if (uMsg == s_MSG_GetSubclassCxxObj)
  	{
