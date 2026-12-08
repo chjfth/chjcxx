@@ -197,6 +197,21 @@ public:
 			return 0; 
 		}
 
+		if(m_showing_content_tip)
+		{
+			UINT vkcode = (UINT)wParam;
+			if(uMsg==WM_KEYDOWN && vkcode==VK_ESCAPE)
+			{
+				vaDBG2(_T("Hottool(0x%X)User pressed ESC to dismiss content-tooltip."), PtrToUint(hwnd));
+				ShowContentTooltip(false); // set m_showing_content_tip=false internally
+				
+				// Don't relay this to DefSubclassProc(), 
+				// otherwise, ESC dismissing a button-triggered content-tooltip will produce
+				// a Ding sound.
+				return 0; 
+			}
+		}
+
 		lre = DefSubclassProc(hwnd, uMsg, wParam, lParam);
 
 		// [2026-12-08] Here we check WM_GETDLGCODE and respond with DLGC_WANTALLKEYS,
@@ -218,11 +233,6 @@ public:
 					vaDBG2(_T("Hottool(0x%X) See WM_GETDLGCODE querying for ESC key, we append DLGC_WANTALLKEYS(0x%X) to answering code. (answer=0x%X)"), 
 						PtrToUint(hwnd), DLGC_WANTALLKEYS, lre);
 				}
-			}
-			else if(uMsg==WM_KEYDOWN && vkcode==VK_ESCAPE)
-			{
-				vaDBG2(_T("Hottool(0x%X)User pressed ESC to dismiss content-tooltip."), PtrToUint(hwnd));
-				ShowContentTooltip(false);
 			}
 		}
 
