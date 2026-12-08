@@ -58,7 +58,7 @@ public:
 			
 			return lret;
 		}
-	}
+	};
 	
 	...
 
@@ -75,7 +75,7 @@ public:
 
 	- `delete peeker` is a wrapper for `peeker->DetachHwnd(true)`.
 	
-	- Only when you do `peeker->DetachHwnd(false)`, you should/futher call `delete peeker` to
+	- Only when you do `peeker->DetachHwnd(false)`, you should/further call `delete peeker` to
 	  destroy the C++ object. This is not recommended, bcz `peeker->DetachHwnd(false)` is 
 	  CxxWindowSubclass's internal action.
 	*/
