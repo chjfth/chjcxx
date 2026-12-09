@@ -1,7 +1,7 @@
 #ifndef __DlgTooltipEasy_h_
 #define __DlgTooltipEasy_h_
 #define __DlgTooltipEasy_h_created_ 20250707
-#define __DlgTooltipEasy_h_updated_ 20261208
+#define __DlgTooltipEasy_h_updated_ 20261209
 
 #include <tchar.h>
 #include <windows.h>
@@ -70,6 +70,9 @@ static inline Dlgtte_err Dlgtte_EnableStaticUsageTooltip(HWND hwndCtl, const TCH
 	return Dlgtte_EnableTooltip(hwndCtl, _dlgtte_static_text, (void*)usagetext);
 }
 
+// User Hints:
+// * When a content-tooltip is displayed, user can press ESC or left-click on it to dismiss.
+// * When a content-tooltip is displayed, user can right-click on it to copy its text.
 
 
 /*
@@ -93,6 +96,7 @@ static inline Dlgtte_err Dlgtte_EnableStaticUsageTooltip(HWND hwndCtl, const TCH
 #include <mswin/utils_wingui.h>
 #include <mswin/WinMultiMon.h>
 #include <mswin/CxxWindowSubclass.h>
+#include <mswin/util_Clipboard.h>
 // <<< Include headers required by this lib's implementation
 
 
@@ -1057,60 +1061,6 @@ CTooltipMan::DelUic(HWND hwndUic)
 	return E_Success;
 }
 
-//// tooltip-window subclass ////
-
-static BOOL
-openclipboard_with_timeout(DWORD millisec, HWND hwnd)
-{
-	DWORD msec_start = GetTickCount();
-	do
-	{
-		if (OpenClipboard(hwnd))
-			return TRUE;
-	} while (GetTickCount() - msec_start < millisec);
-	return FALSE;
-}
-
-BOOL
-dlgtteSetClipboardText(const TCHAR *pszText)
-{
-	BOOL b = FALSE;
-	HANDLE hret = NULL;
-
-	if(!pszText)
-		return FALSE;
-
-	int textchars = lstrlen(pszText);
-	int textchars_ = textchars + 1;
-
-	HGLOBAL hmem = GlobalAlloc(GPTR, textchars_ * sizeof(TCHAR));
-	if (!hmem)
-		return FALSE;
-
-	TCHAR *pmem = (TCHAR*)GlobalLock(hmem);
-	lstrcpyn(pmem, pszText, textchars_);
-	GlobalUnlock(hmem);
-
-	if (!openclipboard_with_timeout(1000, NULL)) {
-		goto FAIL_FREE_HMEM;
-	}
-
-	b = EmptyClipboard();
-	assert(b);
-
-	hret = SetClipboardData(sizeof(TCHAR) == 1 ? CF_TEXT : CF_UNICODETEXT, hmem);
-	if (!hret) {
-		goto FAIL_FREE_HMEM;
-	}
-
-	CloseClipboard();
-	return TRUE;
-
-FAIL_FREE_HMEM:
-	CloseClipboard();
-	GlobalFree(hmem);
-	return FALSE;
-}
 
 class CContentTooltipPeeker : public CxxWindowSubclass
 {
@@ -1132,7 +1082,7 @@ public:
 			CTooltipMan *ptm = (CTooltipMan*)SendMessage(hdlg, s_MSG_GetSubclassCxxObj, 0, 0);
 			if(ptm)
 			{
-				dlgtteSetClipboardText(ptm->m_pszRecentContentText);
+				ggt_SetClipboardText(ptm->m_pszRecentContentText);
 			}
 			else
 			{

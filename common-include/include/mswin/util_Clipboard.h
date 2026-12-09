@@ -1,7 +1,7 @@
 #ifndef __CHHI__util_Clipboard_h_
 #define __CHHI__util_Clipboard_h_
 #define __CHHI__util_Clipboard_h_created_ 20260711
-#define __CHHI__util_Clipboard_h_updated_ 20260711
+#define __CHHI__util_Clipboard_h_updated_ 20261209
 
 
 // [2026-07-11] Most code from 2017 D:\gitw\chjcxx\gadgetlib\libsrc\mswin\clipboard.cpp
@@ -56,9 +56,8 @@ bool ggt_FreeClipboardText(TCHAR *p);
 
 
 
-#ifndef util_Clipboard_DEBUG
-#include <CHHI_vaDBG_hide.h> // Suppress/invalidate vaDBG macros, from now on
-#endif
+#define  vaDBG_MAX_LEVEL       util_Clipboard_DEBUG
+#include <CHHI_vaDBG_enter.h>  // obscure some vaDBG functions
 
 
 static BOOL 
@@ -175,9 +174,8 @@ ggt_FreeClipboardText(TCHAR *p)
 }
 
 
-#ifndef util_Clipboard_DEBUG
-#include <CHHI_vaDBG_show.h> // Now restore vaDBG macros
-#endif
+#undef   vaDBG_MAX_LEVEL
+#include <CHHI_vaDBG_leave.h>  // reinstate all vaDBG functions
 
 
 #endif // [IMPL]
