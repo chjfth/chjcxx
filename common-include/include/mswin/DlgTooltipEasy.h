@@ -182,15 +182,74 @@ public:
 
 	virtual LRESULT SubWndProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam) cxx11_override
 	{
-		bool MsgDone = false;
-		LRESULT lre = in_SubWndProc(hwnd, uMsg, wParam, lParam, &MsgDone);
-		
-		if (MsgDone)
-			return lre;
+		if(uMsg==s_MSG_GetSubclassCxxObj)
+			return (LRESULT)this;
 
-		if(m_omit_ESC_once && uMsg==WM_CHAR && wParam==VK_ESCAPE)
+		switch (uMsg)
+		{{
+			HANDLE_MSG(hwnd, WM_SETFOCUS, Cls_OnSetFocus);
+			HANDLE_MSG(hwnd, WM_KILLFOCUS, Cls_OnKillFocus);
+
+			HANDLE_MSG(hwnd, WM_GETDLGCODE, Cls_OnGetDlgCode);
+			HANDLE_MSG(hwnd, WM_KEYDOWN, Cls_OnKey);
+			HANDLE_MSG(hwnd, WM_CHAR, Cls_OnChar);
+		}}
+
+		return DefSubclassProc(hwnd, uMsg, wParam, lParam);
+	}
+	
+	void Cls_OnSetFocus(HWND hwnd, HWND hwndOldFocus);
+	void Cls_OnKillFocus(HWND hwnd, HWND hwndNewFocus);
+	// -- I cannot define their function body here, bcz they use CTooltipMan.
+
+	UINT Cls_OnGetDlgCode(HWND hwnd, LPMSG lpmsg)
+	{
+		// Note: lpmsg represents the triggering MSG from WM_KEYDOWN or WM_CHAR.
+
+		UINT dlgc = FORWARD_WM_GETDLGCODE(hwnd, lpmsg, DefSubclassProc);
+		
+		UINT vkcode = lpmsg ? (UINT)(lpmsg->wParam) : 0;
+		if(vkcode==VK_ESCAPE && (dlgc & DLGC_WANTALLKEYS)==0)
 		{
-			// [2026-12-08] This `if` is triggered by belowing `if(uMsg==WM_GETDLGCODE){...}` code.
+			// [2026-12-08] Here we check WM_GETDLGCODE and respond with DLGC_WANTALLKEYS,
+			// so that, when [a single-line editbox(or other Uic) is used in a dlgbox 
+			// and content-tooltip is displayed for that editbox], user can press ESC 
+			// to dismiss the content-tooltip.
+
+			dlgc |= DLGC_WANTALLKEYS;
+			m_omit_ESC_once = true;
+
+			vaDBG2(_T("Hottool(0x%X) See WM_GETDLGCODE querying for ESC key, we append DLGC_WANTALLKEYS(0x%X) to answering code. (answer=0x%X)"), 
+				PtrToUint(hwnd), DLGC_WANTALLKEYS, dlgc);
+		}
+		return dlgc;
+	}
+
+	void Cls_OnKey(HWND hwnd, UINT vk, BOOL fDown, int cRepeat, UINT flags)
+	{
+		if(fDown && vk==VK_ESCAPE && m_showing_content_tip)
+		{
+			vaDBG2(_T("Hottool(0x%X)User pressed ESC to dismiss content-tooltip."), PtrToUint(hwnd));
+			ShowContentTooltip(false); // set m_showing_content_tip=false internally
+
+			// Let content-tip vanish immediately, instead of fading off by TTM_TRACKACTIVATE=FALSE.
+			ShowWindow(m_hwndttContent, SW_HIDE);
+
+			// Don't relay this to DefSubclassProc(), 
+			// otherwise, ESC dismissing a button-triggered content-tooltip will produce
+			// a Ding sound.
+			return; 
+		}
+		else
+			FORWARD_WM_KEYDOWN(hwnd, vk, cRepeat, flags, DefSubclassProc);
+	}
+
+	void Cls_OnChar(HWND hwnd, TCHAR ch, int cRepeat)
+	{
+		if(m_omit_ESC_once && ch==VK_ESCAPE)
+		{
+			// [2026-12-08] This works side-by-side with WM_GETDLGCODE.
+			// WM_GETDLGCODE's returning DLGC_WANTALLKEYS will cause ESC keypress to generate ESC WM_CHAR.
 
 			m_omit_ESC_once = false;
 
@@ -198,51 +257,11 @@ public:
 			// otherwise, single-line editbox's stock WndProc() will 
 			// see VK_ESCAPE(0x1B) as "bad CHAR", and a Ding sound will alert.
 			// We do not want to hear that Ding sound.
-			return 0; 
 		}
-
-		if(m_showing_content_tip)
-		{
-			UINT vkcode = (UINT)wParam;
-			if(uMsg==WM_KEYDOWN && vkcode==VK_ESCAPE)
-			{
-				vaDBG2(_T("Hottool(0x%X)User pressed ESC to dismiss content-tooltip."), PtrToUint(hwnd));
-				ShowContentTooltip(false); // set m_showing_content_tip=false internally
-				
-				// Don't relay this to DefSubclassProc(), 
-				// otherwise, ESC dismissing a button-triggered content-tooltip will produce
-				// a Ding sound.
-				return 0; 
-			}
-		}
-
-		lre = DefSubclassProc(hwnd, uMsg, wParam, lParam);
-
-		// [2026-12-08] Here we check WM_GETDLGCODE and respond with DLGC_WANTALLKEYS,
-		// so that, when [a single-line editbox is used in a dlgbox and content-tooltip is
-		// displayed for that editbox], user can press ESC to dismiss the content-tooltip.
-
-		if(m_showing_content_tip)
-		{
-			UINT vkcode = (UINT)wParam;
-			if(uMsg==WM_GETDLGCODE)
-			{
-				UINT dlgc = (UINT)lre;
-
-				if(vkcode==VK_ESCAPE && (dlgc & DLGC_WANTALLKEYS)==0)
-				{
-					lre |= DLGC_WANTALLKEYS;
-					m_omit_ESC_once = true;
-
-					vaDBG2(_T("Hottool(0x%X) See WM_GETDLGCODE querying for ESC key, we append DLGC_WANTALLKEYS(0x%X) to answering code. (answer=0x%X)"), 
-						PtrToUint(hwnd), DLGC_WANTALLKEYS, lre);
-				}
-			}
-		}
-
-		return lre;
+		else
+			FORWARD_WM_CHAR(hwnd, ch, cRepeat, DefSubclassProc);
 	}
-	
+
 	void AssignCallback(CTooltipMan *pTooltipMan, const GetTextCallbacks_st &gtcb)
 	{
 		m_pTooltipMan = pTooltipMan;
@@ -302,8 +321,6 @@ public:
 
 
 private:
-	LRESULT in_SubWndProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam, bool *pMsgDone);
-
 	enum { OffScreenPosX = -32001, OffScreenPosY = -32001 };
 
 	void Clear_rcFinal() {
@@ -660,63 +677,51 @@ CHottoolSubsi::ReActivateContentTooltip()
 	ReActivateTrackingTooltip(m_hwndttContent, ti);
 }
 
-LRESULT 
-CHottoolSubsi::in_SubWndProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam, bool *pMsgDone)
+void CHottoolSubsi::Cls_OnSetFocus(HWND hwnd, HWND hwndOldFocus)
 {
-	assert(m_hwnd==hwnd);
-	HWND hUic = hwnd;
-
-	*pMsgDone = false;
-
-	if (uMsg == s_MSG_GetSubclassCxxObj)
+	while(m_hwndttContent)
 	{
-		*pMsgDone = true;
-		return (LRESULT)this;
+		if ((m_flags & Dlgtte_AutoContentTipOnFocus) == 0)
+			break;
+
+		if (m_pTooltipMan->m_suppress_content_tip_once)
+		{
+			// Purpose: If user clicks content-tooltip-window itself to close the tooltip, 
+			// the focus goes back to the hottool. This time we will not show up that
+			// tooltip repeatedly. 
+
+			m_pTooltipMan->m_suppress_content_tip_once = false;
+
+			vaDBG2(_T("Uic=0x%X [m_suppress_content_tip_once=false]"), PtrToUint(hwnd));
+			break;
+		}
+
+		ShowContentTooltip(true);
+		break;
 	}
 
-
-	if (m_hwndttContent)
-	{
-		if (uMsg == WM_SETFOCUS)
-		{
-			if ((m_flags & Dlgtte_AutoContentTipOnFocus) == 0)
-				return 0;
-
-			if (m_pTooltipMan->m_suppress_content_tip_once)
-			{
-				// Purpose: If user clicks content-tooltip-window itself to close the tooltip, 
-				// the focus goes back to the hottool. This time we will not show up that
-				// tooltip repeatedly. 
-
-				m_pTooltipMan->m_suppress_content_tip_once = false;
-
-				vaDBG2(_T("Uic=0x%X [m_suppress_content_tip_once=false]"), PtrToUint(hUic));
-
-				return 0;
-			}
-
-			ShowContentTooltip(true);		
-		}
-		else if (uMsg == WM_KILLFOCUS)
-		{
-			HWND hwndGainFocus = (HWND)wParam;
-
-			if (hwndGainFocus==m_pTooltipMan->m_httContent)
-			{
-				// We get here if user clicks on the content-tooltip.
-				// According to our design, that click will close(=hide) the tooltip.
-				m_pTooltipMan->m_suppress_content_tip_once = true;
-
-				vaDBG2(_T("User clicks on content-tooltip, in order to hide it. Uic=0x%X [m_suppress_content_tip_once=true]"), PtrToUint(hUic));
-			}
-
-			ShowContentTooltip(false);
-		}
-	
-	} // m_hwndttContent is true
-
-	return 0;
+	FORWARD_WM_SETFOCUS(hwnd, hwndOldFocus, DefSubclassProc);
 }
+
+void CHottoolSubsi::Cls_OnKillFocus(HWND hwnd, HWND hwndNewFocus)
+{
+	if(m_hwndttContent)
+	{
+		if (hwndNewFocus==m_pTooltipMan->m_httContent)
+		{
+			// We get here if user clicks on the content-tooltip.
+			// According to our design, that click will close(=hide) the tooltip.
+			m_pTooltipMan->m_suppress_content_tip_once = true;
+
+			vaDBG2(_T("User clicks on content-tooltip, in order to hide it. Uic=0x%X [m_suppress_content_tip_once=true]"), PtrToUint(hwnd));
+		}
+
+		ShowContentTooltip(false);
+	}
+
+	FORWARD_WM_KILLFOCUS(hwnd, hwndNewFocus, DefSubclassProc);
+}
+
 
 //////////////////////////////////////////////////////////////////////////
 
