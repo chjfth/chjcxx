@@ -1,5 +1,7 @@
-#ifndef __vaDbgTs_h_20251113_
-#define __vaDbgTs_h_20251113_
+#ifndef __vaDbgTs_h_
+#define __vaDbgTs_h_
+#define __vaDbgTs_h_created_ 20251113
+#define __vaDbgTs_h_updated_ 20260612
 
 /* 
 [Purpose]

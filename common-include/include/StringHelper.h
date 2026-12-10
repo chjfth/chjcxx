@@ -1,7 +1,7 @@
 #ifndef __CHHI__StringHelper_h_
 #define __CHHI__StringHelper_h_
 #define __CHHI__StringHelper_h_created_ 20250426
-#define __CHHI__StringHelper_h_updated_ 20261129
+#define __CHHI__StringHelper_h_updated_ 20261210
 
 
 #include <assert.h>
@@ -28,6 +28,9 @@ int shp_stricmp(const TCHAR *s1, const TCHAR *s2);
 // Negative: concludes s1<s2
 // Positive: concludes s1<s2
 // `abs(retval)-1` tells the first difference offset.
+
+Sdring SdringGetLower(const Sdring& ins);
+Sdring SdringGetUpper(const Sdring& ins);
 
 
 //////// StringSplitter template class ////////
@@ -642,6 +645,7 @@ bool StrEndsWith(const TCHAR *slong, const TCHAR *sshort, bool case_sensitive=tr
 
 // >>> Include headers required by this lib's implementation
 
+#include <assert.h>
 #include <ctype.h> // shp_stricmp
 //#include <commdefs.h> // for Uint, Uint64, enum bitwise-OR etc
 #include <snTprintf.h>
@@ -682,6 +686,38 @@ int shp_stricmp(const TCHAR *s1, const TCHAR *s2)
 	}
 	
 	return 0;
+}
+
+Sdring SdringGetLower(const Sdring& ins)
+{
+	int slen = ins.rawlen();
+	Sdring sret(slen);
+	if(slen>0)
+	{
+		int i;
+		for(i=0; ins[i]; i++)
+		{
+			sret[i] = tolower(ins[i]);
+		}
+		assert(sret[i]=='\0'); //already NUL-term by Sdring's ctor
+	}
+	return sret;
+}
+
+Sdring SdringGetUpper(const Sdring& ins)
+{
+	int slen = ins.rawlen();
+	Sdring sret(slen);
+	if (slen > 0)
+	{
+		int i;
+		for (i = 0; ins[i]; i++)
+		{
+			sret[i] = toupper(ins[i]);
+		}
+		assert(sret[i] == '\0'); //already NUL-term by Sdring's ctor
+	}
+	return sret;
 }
 
 
