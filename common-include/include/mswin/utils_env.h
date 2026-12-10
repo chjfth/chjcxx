@@ -1,7 +1,7 @@
 #ifndef __CHHI__utils_env_h_ 
 #define __CHHI__utils_env_h_
 #define __CHHI__utils_env_h_created_ 20250830
-#define __CHHI__utils_env_h_updated_ 20260708
+#define __CHHI__utils_env_h_updated_ 20261210
 
 #include <windows.h>
 #include <windowsx.h>
@@ -64,15 +64,17 @@ int util_SimpleSysDpiScale(int input_pixels);
 // [2026-07-08] The following 3 funcs enables using a modal dlgbox in modeless style.
 
 UINT util_RegisterEndDialogMessage();
-// -- RegisterMessage("WM_EndDialog-20260708"), return the msgval.
+// -- RegisterMessage("Mark_EndDialog-20260708"), return the msgval.
 //    Optional, informational purpose, always return the same value across multiple calls.
 
 bool util_PostEndDialogMessage(HWND hdlgbox);
-// -- When you call EndDialog(), call this function as well, to mark its quitflag.
+// -- When dlgbox implementer calls EndDialog(), call this function as well, 
+//    to mark its dead state.
 
-bool util_IsEndDialog(HWND hdlgbox, const MSG& msgnow);
-// -- In your WinMain's message loop, after GetMessage(), call this to check whether
-//    hdlgbox has requested to quit. If true, go on DestroyWindow(hdlgbox); .
+bool util_IsEndDialog(HWND hdlgbox);
+// -- In dlgbox user's WinMain's message loop, when GetMessage() returns the 
+//    "Mark_EndDialog-20260708" message, call this to check whether MSG.hwnd 
+//     matches some hdlgbox, If so, go on DestroyWindow(hdlgbox); .
 
 
 
@@ -393,46 +395,56 @@ int util_SimpleSysDpiScale(int std_pixels)
 	return (int)(std_pixels * s_sysdpiScaling);
 }
 
+#define SIGINT_EndDialog 0x20261210
+const TCHAR *gsz_Mark_EndDialog = _T("Mark_EndDialog-20260708");
+UINT g_DLGBOX_END_MESSAGE = 0;
 
 UINT util_RegisterEndDialogMessage()
 {
-	static const TCHAR *gsz_DLGBOX_KILL_MESSAGE =_T("WM_EndDialog-20260708");
-	static UINT g_DLGBOX_KILL_MESSAGE = 0;
-
-	if(!g_DLGBOX_KILL_MESSAGE)
+	if(!g_DLGBOX_END_MESSAGE)
 	{
-		g_DLGBOX_KILL_MESSAGE = RegisterWindowMessage(gsz_DLGBOX_KILL_MESSAGE);
-		if(!g_DLGBOX_KILL_MESSAGE) // not likely
+		g_DLGBOX_END_MESSAGE = RegisterWindowMessage(gsz_Mark_EndDialog);
+		if(!g_DLGBOX_END_MESSAGE) // not likely
 			return 0;
 	}
 
-	return g_DLGBOX_KILL_MESSAGE;
+	return g_DLGBOX_END_MESSAGE;
 }
 
-bool util_PostEndDialogMessage(HWND hDlgbox)
+bool util_PostEndDialogMessage(HWND hdlgbox)
 {
 	UINT msgval = util_RegisterEndDialogMessage();
 	if(!msgval)
 		return false;
 
-	if(!IsWindow(hDlgbox))
+	if(!IsWindow(hdlgbox))
 		return false;
 
-	BOOL succ = ::PostMessage(hDlgbox, msgval, 0, 0);
+	BOOL succ = ::PostMessage(hdlgbox, msgval, 0, 0);
 	if(succ)
-		return true;
+	{ 
+		succ = SetProp(hdlgbox, gsz_Mark_EndDialog, (HANDLE)SIGINT_EndDialog);
+		if(succ)
+			return true;
+		else
+			return false;
+	}
 	else
 		return false;
 }
 
-bool util_IsEndDialog(HWND hdlgbox, const MSG& msgnow)
+bool util_IsEndDialog(HWND hdlgbox)
 {
 	UINT msgval = util_RegisterEndDialogMessage();
 	if(!msgval)
 		return false;
 
-	if(msgnow.message==msgval && hdlgbox==msgnow.hwnd)
+	HANDLE propval = GetProp(hdlgbox, gsz_Mark_EndDialog);
+	if (propval)
+	{
+		assert(propval == (HANDLE)SIGINT_EndDialog);
 		return true;
+	}
 	else 
 		return false;
 }
