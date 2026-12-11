@@ -1,7 +1,7 @@
 #ifndef __CHHI__InterpretConst_h_
 #define __CHHI__InterpretConst_h_
 #define __CHHI__InterpretConst_h_created_ 20251208
-#define __CHHI__InterpretConst_h_updated_ 20261031
+#define __CHHI__InterpretConst_h_updated_ 20261211
 
 
 // Note: The API interface code(not implementation code) should ONLY rely on 
@@ -365,6 +365,11 @@ namespace itc {                        // API namespace
 		return sobj; \
 	}
 
+#define ITC_MAKE_OBJECT_NOW(itcobj_name, ...) \
+	ITC_MAKE_OBJECT(itcobj_name, __VA_ARGS__) \
+	const itc::CInterpretConst& nowref_ ## itcobj_name = itcobj_name();
+	// [2026-12-11] ITC_MAKE_OBJECT_NOW() works with MemDust memleak detection.
+
 
 #define ITCS( val, itcobj) \
 	((itcobj)()).Interpret((itc::CONSTVAL_t)(val), itc::DF_NameOnly).getptr()
@@ -404,11 +409,6 @@ namespace itc {                        // API namespace
 #define ITCF_HEX1B _T("0x%02X")
 #define ITCF_HEX2B _T("0x%04X")
 #define ITCF_HEX4B _T("0x%08X")
-
-
-#ifndef InterpretConst_DEBUG
-#undef vaDBG       // revoke empty effect
-#endif
 
 
 } // API namespace itc

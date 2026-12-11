@@ -11,6 +11,8 @@
 // <<< Include headers required by this lib's implementation
 
 
+#pragma push_macro("vaDBG_MAX_LEVEL")  
+#undef   vaDBG_MAX_LEVEL
 #define  vaDBG_MAX_LEVEL       InterpretConst_DEBUG
 #include <CHHI_vaDBG_enter.h>  // obscure some vaDBG functions
 
@@ -646,6 +648,6 @@ CONSTVAL_t CInterpretConst::NamesToVal(const TCHAR *names, bool *p_is_err) const
 
 
 
-#undef   vaDBG_MAX_LEVEL
 #include <CHHI_vaDBG_leave.h>  // reinstate all vaDBG functions
+#pragma pop_macro("vaDBG_MAX_LEVEL")  
 
