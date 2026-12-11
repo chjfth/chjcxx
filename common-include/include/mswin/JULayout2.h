@@ -191,6 +191,8 @@ private:
 // [IMPL] //
 
 
+#pragma push_macro("vaDBG_MAX_LEVEL")  
+#undef   vaDBG_MAX_LEVEL
 #define  vaDBG_MAX_LEVEL       JULayout2_DEBUG
 #include <CHHI_vaDBG_enter.h>  // obscure some vaDBG functions
 
@@ -261,11 +263,11 @@ JULayout* JULayout::EnableJULayout(HWND hwndParent,
 		hwndParent, s_sigSubclass, TRUE, &serr);
 	
 	if(serr==CxxWindowSubclass::E_Success)
-		vaDBG1(_T("[JULayout] object 0x%p created for hwnd=0x%08X."), jul, PtrToUint(hwndParent));
+		vaDBG3(_T("[JULayout] object 0x%p created for hwnd=0x%08X."), jul, PtrToUint(hwndParent));
 	else if (serr == CxxWindowSubclass::E_Existed)
-		vaDBG1(_T("[JULayout] object 0x%p existed for hwnd=0x%08X."), jul, PtrToUint(hwndParent));
+		vaDBG3(_T("[JULayout] object 0x%p existed for hwnd=0x%08X."), jul, PtrToUint(hwndParent));
 	else
-		vaDBG(_T("[JULayout] object creation fail. Errcode=%d."), serr);
+		vaDBG0(_T("[JULayout] object creation fail. Errcode=%d."), serr);
 
 	bool succ = jul->Initialize(hwndParent, nMinWidth, nMinHeight, nMaxWidth, nMaxHeight);
 	if(!succ)
@@ -597,7 +599,7 @@ bool JULayout::AdjustControls(int cx, int cy)
 		if (!EqualRect(&cinfo.rectnow, &rcUic))
 		{
 			TCHAR text1[40], text2[40]; (void)text1; (void)text2;
-			vaDBG2(_T("[JULayout] Uic 0x08%X moved: %s -> %s"), 
+			vaDBG4(_T("[JULayout] Uic 0x08%X moved: %s -> %s"), 
 				PtrToUint(hwndUic), RECTtext(cinfo.rectnow, text1), RECTtext(rcUic, text2));
 		}
 
@@ -674,8 +676,8 @@ inline POINT GetOffset_from_child1_to_child2(HWND hwnd1, HWND hwnd2)
 }
 
 
-#undef   vaDBG_MAX_LEVEL
 #include <CHHI_vaDBG_leave.h>  // reinstate all vaDBG functions
+#pragma pop_macro("vaDBG_MAX_LEVEL")  
 
 
 #endif   // JULayout2_IMPL

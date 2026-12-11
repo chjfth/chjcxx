@@ -1,7 +1,7 @@
 #ifndef __CHHI_vaDBG_is_vaDbgTs_h_
 #define __CHHI_vaDBG_is_vaDbgTs_h_
 #define __CHHI_vaDBG_is_vaDbgTs_h_created_ 20251208
-#define __CHHI_vaDBG_is_vaDbgTs_h_updated_ 20261128
+#define __CHHI_vaDBG_is_vaDbgTs_h_updated_ 20261211
 
 // If your CHHI.cpp wants to see debug-messages from various CHHI library modules
 // (for XXX module, XXX_DEBUG defined as a premise), you need to:
@@ -19,36 +19,40 @@
 
 #include <vaDbgTs.h>
 
-#define vaDbg_ALL vaDbg_VERBOSE
-
 #ifdef CXX11_OR_NEWER
 
 template<typename... Args>
-void vaDBG(Args&&... args) // =vaDBG0
+void vaDBG0(Args&&... args)
 {
-	vaDbgTsl(vaDbg_ALL, std::forward<Args>(args)...);
-}
-
-template<typename... Args>
-void vaDBG0(Args&&... args) // forwards all arguments
-{
-	vaDbgTsl(vaDbg_ERROR, std::forward<Args>(args)...);
+	vaDbgTsl(vaDbg_SYSWIDE, std::forward<Args>(args)...);
 }
 
 template<typename... Args>
 void vaDBG1(Args&&... args) // forwards all arguments
 {
-	vaDbgTsl(vaDbg_WARN, std::forward<Args>(args)...);
+	vaDbgTsl(vaDbg_ERROR, std::forward<Args>(args)...);
 }
 
 template<typename... Args>
 void vaDBG2(Args&&... args) // forwards all arguments
 {
-	vaDbgTsl(vaDbg_INFO, std::forward<Args>(args)...);
+	vaDbgTsl(vaDbg_WARN, std::forward<Args>(args)...);
 }
 
 template<typename... Args>
 void vaDBG3(Args&&... args) // forwards all arguments
+{
+	vaDbgTsl(vaDbg_ALERT, std::forward<Args>(args)...);
+}
+
+template<typename... Args>
+void vaDBG4(Args&&... args) // forwards all arguments
+{
+	vaDbgTsl(vaDbg_INFO, std::forward<Args>(args)...);
+}
+
+template<typename... Args>
+void vaDBG5(Args&&... args) // forwards all arguments
 {
 	vaDbgTsl(vaDbg_VERBOSE, std::forward<Args>(args)...);
 }
@@ -59,19 +63,11 @@ void vaDBG3(Args&&... args) // forwards all arguments
 #include <stdarg.h>
 #include <ps_TCHAR.h>
 
-inline void vaDBG(const TCHAR *fmt, ...) // =vaDBG0
-{
-	va_list args;
-	va_start(args, fmt);
-	vlDbgTsl(vaDbg_ALL, fmt, args);
-	va_end(args);
-}
-
 inline void vaDBG0(const TCHAR *fmt, ...)
 {
 	va_list args;
 	va_start(args, fmt);
-	vlDbgTsl(vaDbg_ERROR, fmt, args);
+	vlDbgTsl(vaDbg_SYSWIDE, fmt, args);
 	va_end(args);
 }
 
@@ -79,7 +75,7 @@ inline void vaDBG1(const TCHAR *fmt, ...)
 {
 	va_list args;
 	va_start(args, fmt);
-	vlDbgTsl(vaDbg_WARN, fmt, args);
+	vlDbgTsl(vaDbg_ERROR, fmt, args);
 	va_end(args);
 }
 
@@ -87,11 +83,27 @@ inline void vaDBG2(const TCHAR *fmt, ...)
 {
 	va_list args;
 	va_start(args, fmt);
-	vlDbgTsl(vaDbg_INFO, fmt, args);
+	vlDbgTsl(vaDbg_WARN, fmt, args);
 	va_end(args);
 }
 
 inline void vaDBG3(const TCHAR *fmt, ...)
+{
+	va_list args;
+	va_start(args, fmt);
+	vlDbgTsl(vaDbg_ALERT, fmt, args);
+	va_end(args);
+}
+
+inline void vaDBG4(const TCHAR *fmt, ...)
+{
+	va_list args;
+	va_start(args, fmt);
+	vlDbgTsl(vaDbg_INFO, fmt, args);
+	va_end(args);
+}
+
+inline void vaDBG5(const TCHAR *fmt, ...)
 {
 	va_list args;
 	va_start(args, fmt);

@@ -200,6 +200,8 @@ CxxWindowSubclass::FetchCxxobjFromHwnd(HWND hwnd, const TCHAR *sigstr, BOOL is_c
 // <<< Include headers required by this lib's implementation
 
 
+#pragma push_macro("vaDBG_MAX_LEVEL")  
+#undef   vaDBG_MAX_LEVEL
 #define  vaDBG_MAX_LEVEL       CxxWindowSubclass_DEBUG
 #include <CHHI_vaDBG_enter.h>  // obscure some vaDBG functions
 
@@ -213,7 +215,7 @@ const TCHAR CxxWindowSubclass::s_winprop_prefix[] = _T("CxxWinsubcls-");
 
 CxxWindowSubclass::CxxWindowSubclass()
 {
-	vaDBG2(_T("CxxWindowSubclass@%p ctor()."), this);
+	vaDBG4(_T("CxxWindowSubclass@%p ctor()."), this);
 
 	m_magic = const_magic;
 	m_signature = nullptr;
@@ -227,9 +229,9 @@ CxxWindowSubclass::~CxxWindowSubclass()
 	bool isatt = IsAttached();
 	
 	if(isatt)
-		vaDBG2(_T("CxxWindowSubclass@%p dtor(), will detach HWND=0x%X"), this, m_hwnd);
+		vaDBG4(_T("CxxWindowSubclass@%p dtor(), will detach HWND=0x%X"), this, m_hwnd);
 	else
-		vaDBG2(_T("CxxWindowSubclass@%p dtor(), already detached from HWND."), this);
+		vaDBG4(_T("CxxWindowSubclass@%p dtor(), already detached from HWND."), this);
 
 	if(isatt)
 		DetachHwnd(true);
@@ -328,13 +330,13 @@ CxxWindowSubclass::AttachHwnd(HWND hwnd, const TCHAR *sigstr)
 	{
 		// If user pass in a HWND from another process, it fails with WinErr=2(ERROR_FILE_NOT_FOUND).
 
-		vaDBG1(_T("SetWindowSubclass(hwnd=0x%X) fails with winerr=%d."), PtrToUint(m_hwnd), GetLastError());
+		vaDBG0(_T("SetWindowSubclass(hwnd=0x%X) fails with winerr=%d."), PtrToUint(m_hwnd), GetLastError());
 
 		err_ret = E_WinapiSubclass;
 		goto FAIL_END;
 	}
 
-	vaDBG2(_T("SetWindowSubclass(hwnd=0x%X, cxxobj=%p) success."), PtrToUint(m_hwnd), this);
+	vaDBG4(_T("SetWindowSubclass(hwnd=0x%X, cxxobj=%p) success."), PtrToUint(m_hwnd), this);
 
 	return E_Success;
 
@@ -358,7 +360,7 @@ CxxWindowSubclass::DetachHwnd(bool delete_cxxobj)
 
 	Cxx_delete_this_helper dth(this);
 
-	vaDBG2(_T("CxxWindowSubclass@%p in DetachHwnd(0x%X)."), this, m_hwnd);
+	vaDBG4(_T("CxxWindowSubclass@%p in DetachHwnd(0x%X)."), this, m_hwnd);
 
 	// Detaching order is reverse of AttachHwnd()
 
@@ -406,11 +408,11 @@ CxxWindowSubclass::StockWndProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lPar
 
 	if(uMsg==WM_NCDESTROY)
 	{
-		vaDBG2(_T("CxxWindowSubclass@%p sees WM_NCDESTROY, now detach."), this);
+		vaDBG4(_T("CxxWindowSubclass@%p sees WM_NCDESTROY, now detach."), this);
 
 		this->DetachHwnd(true);
 
-		vaDBG2(_T("hedit WM_NCDESTROY done"));
+		vaDBG4(_T("hedit WM_NCDESTROY done"));
 	}
 
 	return lre;
@@ -486,8 +488,8 @@ CxxWindowSubclass::FetchCxxobjFromHwnd_as_partial(HWND hwnd, const TCHAR *sigstr
 
 
 
-#undef   vaDBG_MAX_LEVEL
 #include <CHHI_vaDBG_leave.h>  // reinstate all vaDBG functions
+#pragma pop_macro("vaDBG_MAX_LEVEL")  
 
 
 #endif // [IMPL]

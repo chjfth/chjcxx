@@ -1,7 +1,7 @@
 #ifndef __vaDbgTs_h_
 #define __vaDbgTs_h_
 #define __vaDbgTs_h_created_ 20251113
-#define __vaDbgTs_h_updated_ 20260612
+#define __vaDbgTs_h_updated_ 20261211
 
 /* 
 [Purpose]
@@ -54,10 +54,13 @@ void vlDbgTs(const TCHAR *fmt, va_list args);
 
 enum vaDbg_level_et
 {
-	vaDbg_ERROR = 0,
-	vaDbg_WARN = 1,
-	vaDbg_INFO = 2,
-	vaDbg_VERBOSE = 3,
+	vaDbg_SYSWIDE = 0,
+
+	vaDbg_ERROR = 1,
+	vaDbg_WARN = 2,
+	vaDbg_ALERT = 3,
+	vaDbg_INFO = 4,
+	vaDbg_VERBOSE = 5,
 
 	vaDbg_DOTS = -1
 };
