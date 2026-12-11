@@ -1,7 +1,7 @@
 #ifndef __CHHI__CxxWindowSubclass_h_
 #define __CHHI__CxxWindowSubclass_h_
 #define __CHHI__CxxWindowSubclass_h_created_ 20250606
-#define __CHHI__CxxWindowSubclass_h_updated_ 20260702
+#define __CHHI__CxxWindowSubclass_h_updated_ 20261211
 
 // From Jimm Chen's chjcxx repo.
 // Modification date at first line as version number.

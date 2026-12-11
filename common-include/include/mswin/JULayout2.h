@@ -1,7 +1,7 @@
 #ifndef __CHHI__JULayout2_h_
 #define __CHHI__JULayout2_h_
 #define __CHHI__JULayout2_h_created_ 20260223 
-#define __CHHI__JULayout2_h_updated_ 20261129
+#define __CHHI__JULayout2_h_updated_ 20261211
 
 
 /******************************************************************************
@@ -137,8 +137,6 @@ private:
 		RECT rectnow; // current position cache, debugging purpose
 	}; 
 
-//	bool PatchWndProc();
-
 	static void PixelFromAnchorPoint(int cxParent, int cyParent, int xAnco, int yAnco, PPOINT ppt)
 	{
 		ppt->x = cxParent*xAnco/100;
@@ -146,8 +144,6 @@ private:
 	}
 
 private:
-//	static LRESULT CALLBACK JulWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
-	
 	virtual LRESULT SubWndProc(HWND hwnd, UINT uMsg, WPARAM wParam, LPARAM lParam) cxx11_override;
 
 	static LRESULT CALLBACK PrshtWndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam);
