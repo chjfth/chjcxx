@@ -163,9 +163,8 @@ extern const CInterpretConst& fsapi_E_xxx();
 // <<< Include headers required by this lib's implementation
 
 
-#ifndef fsapi_DEBUG
-#include <CHHI_vaDBG_hide.h> // Suppress/invalidate vaDBG macro, from now on
-#endif
+#define  vaDBG_MAX_LEVEL       fsapi_DEBUG
+#include <CHHI_vaDBG_enter.h>  // obscure some vaDBG functions
 
 
 #ifdef _MSC_VER 
@@ -255,9 +254,8 @@ Sdring load_textfile_simple(const TCHAR *filepath, fserror_et *p_fserr, bool *p_
 
 
 
-#ifndef fsapi_DEBUG
-#include <CHHI_vaDBG_show.h> // Now restore vaDBG macro
-#endif
+#undef   vaDBG_MAX_LEVEL
+#include <CHHI_vaDBG_leave.h>  // reinstate all vaDBG functions
 
 
 #endif // [IMPL]

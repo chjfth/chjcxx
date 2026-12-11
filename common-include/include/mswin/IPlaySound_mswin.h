@@ -76,9 +76,8 @@ public:
 // <<< Include headers required by this lib's implementation
 
 
-#ifndef IPlaySound_mswin_DEBUG
-#include <CHHI_vaDBG_hide.h> // Suppress/invalidate vaDBG macros, from now on
-#endif
+#define  vaDBG_MAX_LEVEL       IPlaySound_mswin_DEBUG
+#include <CHHI_vaDBG_enter.h>  // obscure some vaDBG functions
 
 
 ////////////////////////////////////////////////////////////////////////////
@@ -844,10 +843,8 @@ const TCHAR* IPlaySound::GetVersion()
 ////////////////////////////////////////////////////////////////////////////
 
 
-
-#ifndef IPlaySound_mswin_DEBUG
-#include <CHHI_vaDBG_show.h> // Now restore vaDBG macros
-#endif
+#undef   vaDBG_MAX_LEVEL
+#include <CHHI_vaDBG_leave.h>  // reinstate all vaDBG functions
 
 
 #endif // [IMPL]

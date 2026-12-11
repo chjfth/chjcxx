@@ -43,10 +43,8 @@ __int64 find_invalid_utf8seq(const char* buffer, size_t length);
 
 
 
-
-#ifndef utf8utils_DEBUG
-#include <CHHI_vaDBG_hide.h> // Suppress/invalidate vaDBG macros, from now on
-#endif
+#define  vaDBG_MAX_LEVEL       utf8utils_DEBUG
+#include <CHHI_vaDBG_enter.h>  // obscure some vaDBG functions
 
 
 ////////////////////////////////////////////////////////////////////////////
@@ -198,9 +196,8 @@ __int64 find_invalid_utf8seq(const char* buffer, size_t length)
 
 
 
-#ifndef utf8utils_DEBUG
-#include <CHHI_vaDBG_show.h> // Now restore vaDBG macros
-#endif
+#undef   vaDBG_MAX_LEVEL
+#include <CHHI_vaDBG_leave.h>  // reinstate all vaDBG functions
 
 
 #endif // [IMPL]

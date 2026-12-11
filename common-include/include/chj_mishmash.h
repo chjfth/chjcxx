@@ -42,9 +42,8 @@ using namespace fsapi;
 
 
 
-#ifndef chj_mishmash_DEBUG
-#include <CHHI_vaDBG_hide.h> // Suppress/invalidate vaDBG macros, from now on
-#endif
+#define  vaDBG_MAX_LEVEL       chj_mishmash_DEBUG
+#include <CHHI_vaDBG_enter.h>  // obscure some vaDBG functions
 
 
 
@@ -83,9 +82,8 @@ bool binfile_is_match(const TCHAR *filename1, const TCHAR *filename2, int *pDiff
 
 
 
-#ifndef chj_mishmash_DEBUG
-#include <CHHI_vaDBG_show.h> // Now restore vaDBG macros
-#endif
+#undef   vaDBG_MAX_LEVEL
+#include <CHHI_vaDBG_leave.h>  // reinstate all vaDBG functions
 
 
 #endif // [IMPL]
