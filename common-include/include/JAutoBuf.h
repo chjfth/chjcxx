@@ -323,7 +323,7 @@ bool abIsEmptyString(const TAutobuf &ab)
 
 JAutoBufBase::JAutoBufBase(PBYTE_t *ppbData, int nMult, int ExtraEle)
 {
-	vaDBG(_T("[JAutoBuf@%p] ctor (+%d *%d)."), this, ExtraEle, nMult);
+	vaDBG4(_T("[JAutoBuf@%p] ctor (+%d *%d)."), this, ExtraEle, nMult);
 
 	m_nMult = nMult;
 	m_ppbBuffer = ppbData;
@@ -337,7 +337,7 @@ JAutoBufBase::JAutoBufBase(PBYTE_t *ppbData, int nMult, int ExtraEle)
 
 JAutoBufBase::~JAutoBufBase() 
 {
-	vaDBG(_T("[JAutoBuf@%p] dtor."), this);
+	vaDBG4(_T("[JAutoBuf@%p] dtor."), this);
 
 	Free();
 }
@@ -348,7 +348,7 @@ void JAutoBufBase::Reconstruct(bool fFirstTime)
 	{
 		if (*m_ppbBuffer != NULL) 
 		{
-			vaDBG(_T("[JAutoBuf@%p] delete memblock @%p."), this, *m_ppbBuffer);
+			vaDBG4(_T("[JAutoBuf@%p] delete memblock @%p."), this, *m_ppbBuffer);
 
 			//HeapFree(GetProcessHeap(), 0, *m_ppbBuffer);
 			delete *m_ppbBuffer;
@@ -386,7 +386,7 @@ void JAutoBufBase::AdjustBuffer()
 		if(!newbuf)
 			return; 
 
-		vaDBG(_T("[JAutoBuf@%p] size inc %llu -> %llu (%lld bytes) ; moving memblock @%p -> @%p."), this, 
+		vaDBG4(_T("[JAutoBuf@%p] size inc %llu -> %llu (%lld bytes) ; moving memblock @%p -> @%p."), this, 
 			m_CurEle, m_ReqEle,  newsize,  *m_ppbBuffer, newbuf);
 
 		// For best compatibility to various Windows API, we'd better copy 
@@ -410,7 +410,7 @@ void JAutoBufBase::AdjustBuffer()
 
 void JAutoBufBase::_base_move_ctor(JAutoBufBase& old)
 {
-	vaDBG(_T("[JAutoBuf@%p] move-ctor from old @%p"), this, &old);
+	vaDBG4(_T("[JAutoBuf@%p] move-ctor from old @%p"), this, &old);
 
 	_steal_from_old(std::move(old));
 }
@@ -419,7 +419,7 @@ void JAutoBufBase::_base_move_assignment(JAutoBufBase& old)
 {
 	if (this != &old)
 	{
-		vaDBG(_T("[JAutoBuf@%p] move-assignment from old @%p"), this, &old);
+		vaDBG4(_T("[JAutoBuf@%p] move-assignment from old @%p"), this, &old);
 
 		this->Free();
 
