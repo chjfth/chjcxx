@@ -387,12 +387,6 @@ struct DataXTraits<Sdring, FORMAT>
 
 
 
-
-#ifndef DataXString_DEBUG
-#include <CHHI_vaDBG_hide.h> // Suppress/invalidate vaDBG macros, from now on
-#endif
-
-
 ////////////////////////////////////////////////////////////////////////////
 //-- namespace datax {
 ////////////////////////////////////////////////////////////////////////////
@@ -410,10 +404,6 @@ struct DataXTraits<Sdring, FORMAT>
 ////////////////////////////////////////////////////////////////////////////
 
 
-
-#ifndef DataXString_DEBUG
-#include <CHHI_vaDBG_show.h> // Now restore vaDBG macros
-#endif
 
 
 #endif // [IMPL]

@@ -3,13 +3,10 @@
 
 #include <vaDbgTs.h>
 
+#define  vaDBG_MAX_LEVEL       vaDbgTs_util_DEBUG
+#include <CHHI_vaDBG_enter.h>  // obscure some vaDBG functions
+
 namespace vaDbgTs_util {
-
-//////////////////////////////////////////////////////////////////////////
-
-#				ifndef hashdict_DEBUG
-#				include <CHHI_vaDBG_hide.h> // Suppress/invalidate vaDBG macro, from now on
-#				endif
 
 class DbgEnterExit3
 {
@@ -28,27 +25,27 @@ public:
 	DbgEnterExit3(const TCHAR *funcname)
 	{
 		m_funcname = funcname;
-		vaDBG3(_T("%s() >>>"), m_funcname);
+		vaDBG4(_T("%s() >>>"), m_funcname);
 	}
 
 	~DbgEnterExit3()
 	{
-		vaDBG3(_T("%s() <<<"), m_funcname);
+		vaDBG4(_T("%s() <<<"), m_funcname);
 	}
 
 private:
 	const TCHAR *m_funcname;
 };
 
-#				ifndef hashdict_DEBUG
-#				include <CHHI_vaDBG_show.h> // Now restore vaDBG macros
-#				endif
-
-//////////////////////////////////////////////////////////////////////////
 
 } // namespace
 
 #define vaDBG3_DbgEnterExit vaDbgTs_util::DbgEnterExit3 objDbgEnterExit(_T(__FUNCTION__));
+
+
+#undef   vaDBG_MAX_LEVEL
+#include <CHHI_vaDBG_leave.h>  // reinstate all vaDBG functions
+
 
 #endif
 

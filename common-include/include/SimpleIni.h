@@ -187,9 +187,9 @@ private: // data members
 
 // <<< Include headers required by this lib's implementation
 
-#ifndef SimpleIni_DEBUG
-#include <CHHI_vaDBG_hide.h> // Suppress/invalidate vaDBG macros, from now on
-#endif
+
+#define  vaDBG_MAX_LEVEL       SimpleIni_DEBUG
+#include <CHHI_vaDBG_enter.h>  // obscure some vaDBG functions
 
 /*
     ____       _             __                                                                
@@ -1705,9 +1705,8 @@ SimpleIni::save(const TCHAR *savefilename, const TCHAR *crlf)
 //
 //
 
-#ifndef SimpleIni_DEBUG
-#include <CHHI_vaDBG_show.h> // Now restore vaDBG macros
-#endif
+#undef   vaDBG_MAX_LEVEL
+#include <CHHI_vaDBG_leave.h>  // reinstate all vaDBG functions
 
 
 #endif // [IMPL]

@@ -26,9 +26,9 @@ namespace chjds {
 ////////////////////////////////////////////////////////////////////////////
 // Place API function declarations in this namespace.
 
-#				ifndef hashdict_DEBUG
-#				include <CHHI_vaDBG_hide.h> // Suppress/invalidate vaDBG macros, from now on
-#				endif
+
+#define  vaDBG_MAX_LEVEL       hashdict_DEBUG
+#include <CHHI_vaDBG_enter.h>  // obscure some vaDBG functions
 
 
 struct LCGen // Linear Congruential Generator
@@ -1378,10 +1378,8 @@ void hashdict<TU>::enumor::DecreaseSessionCount()
 }
 
 
-
-#				ifndef hashdict_DEBUG
-#				include <CHHI_vaDBG_show.h> // Now restore vaDBG macros
-#				endif
+#undef   vaDBG_MAX_LEVEL
+#include <CHHI_vaDBG_leave.h>  // reinstate all vaDBG functions
 
 
 ////////////////////////////////////////////////////////////////////////////
@@ -1414,12 +1412,6 @@ void hashdict<TU>::enumor::DecreaseSessionCount()
 
 
 
-
-#ifndef hashdict_DEBUG
-#include <CHHI_vaDBG_hide.h> // Suppress/invalidate vaDBG macro, from now on
-#endif
-
-
 ////////////////////////////////////////////////////////////////////////////
 namespace chjds {
 ////////////////////////////////////////////////////////////////////////////
@@ -1437,10 +1429,6 @@ namespace chjds {
 ////////////////////////////////////////////////////////////////////////////
 
 
-
-#ifndef hashdict_DEBUG
-#include <CHHI_vaDBG_show.h> // Now restore vaDBG macro
-#endif
 
 
 #endif // [IMPL]
