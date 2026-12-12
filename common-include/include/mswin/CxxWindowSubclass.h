@@ -1,7 +1,7 @@
 #ifndef __CHHI__CxxWindowSubclass_h_
 #define __CHHI__CxxWindowSubclass_h_
 #define __CHHI__CxxWindowSubclass_h_created_ 20250606
-#define __CHHI__CxxWindowSubclass_h_updated_ 20261211
+#define __CHHI__CxxWindowSubclass_h_updated_ 20261212
 
 // From Jimm Chen's chjcxx repo.
 // Modification date at first line as version number.
@@ -15,6 +15,7 @@
 
 #include <CxxVerCheck.h>
 #include <Cxx_delete_this_helper.h>
+#include <commdefs.h>
 
 
 class CxxWindowSubclass : public Cxx_delete_this_base

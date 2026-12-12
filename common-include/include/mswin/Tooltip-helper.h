@@ -1,7 +1,7 @@
 #ifndef __CHHI__TooltipHelper_h_
 #define __CHHI__TooltipHelper_h_
 #define __CHHI__TooltipHelper_h_created_ 20250612
-#define __CHHI__TooltipHelper_h_updated_ 20260812
+#define __CHHI__TooltipHelper_h_updated_ 20261212
 
 
 #include <windows.h>
@@ -92,7 +92,7 @@ public:
 		Show_BelowMouse= 5, // similar to AtMouse, but Y+SM_CYCURSOR.
 	};
 
-	bool Create(HWND hwndOwner, bool isBalloon=false);
+	bool Create(HWND hwndOwner=NULL, bool isBalloon=false);
 
 	bool vlShow(ShowWhere_et where, const POINT *pt, const TCHAR *szfmt, va_list args);
 	// -- `pt` coord according to `where`.
@@ -126,6 +126,11 @@ public:
 		m_timer.m_ptt = this;
 		m_timer.StartDelayedWork(m_htt, delay_millisec);
 		return true;
+	}
+
+	HWND GetTooltipHwnd()
+	{
+		return m_htt;
 	}
 
 protected:
@@ -191,11 +196,15 @@ CTooltipSimple::~CTooltipSimple()
 {
 	if(m_htt)
 		DestroyWindow(m_htt);
+	m_htt = NULL;
 }
 
 bool CTooltipSimple::Create(HWND hOwner, bool isBalloon)
 {
 	WinErr_t winerr = 0;
+
+	if(m_htt)
+		return false; // already created
 
 	if(!hOwner)
 		hOwner = GetDesktopWindow();
