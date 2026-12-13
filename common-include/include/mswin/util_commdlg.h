@@ -44,9 +44,8 @@ Sdrings util_GetOpenFilenames(HWND hwndOwner,
 // <<< Include headers required by this lib's implementation
 
 
-#ifndef util_commdlg_DEBUG
-#include <CHHI_vaDBG_hide.h> // Suppress/invalidate vaDBG macros, from now on
-#endif
+#define  vaDBG_MAX_LEVEL       util_commdlg_DEBUG
+#include <CHHI_vaDBG_enter.h>  // obscure some vaDBG functions
 
 
 Sdrings util_GetOpenFilenames(HWND hwndOwner,
@@ -128,10 +127,8 @@ Sdrings util_GetOpenFilenames(HWND hwndOwner,
 
 
 
-
-#ifndef util_commdlg_DEBUG
-#include <CHHI_vaDBG_show.h> // Now restore vaDBG macros
-#endif
+#undef   vaDBG_MAX_LEVEL
+#include <CHHI_vaDBG_leave.h>  // reinstate all vaDBG functions
 
 
 #endif // [IMPL]

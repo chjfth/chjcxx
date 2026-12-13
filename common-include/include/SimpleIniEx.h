@@ -117,9 +117,9 @@ private:
 // <<< Include headers required by this lib's implementation
 
 
-#ifndef SimpleIniEx_DEBUG
-#include <CHHI_vaDBG_hide.h> // Suppress/invalidate vaDBG macros, from now on
-#endif
+#define  vaDBG_MAX_LEVEL       SimpleIniEx_DEBUG
+#include <CHHI_vaDBG_enter.h>  // obscure some vaDBG functions
+
 
 bool SimpleIniEx::load_cascade(const TCHAR* const ar_inifiles[], int nfiles,
 	LoadHow_et loadhow)
@@ -236,9 +236,8 @@ bool SimpleIniEx::save_cascade(Sdring *p_out_inipath)
 
 
 
-#ifndef SimpleIniEx_DEBUG
-#include <CHHI_vaDBG_show.h> // Now restore vaDBG macros
-#endif
+#undef   vaDBG_MAX_LEVEL
+#include <CHHI_vaDBG_leave.h>  // reinstate all vaDBG functions
 
 
 #endif // [IMPL]
