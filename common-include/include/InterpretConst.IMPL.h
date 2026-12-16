@@ -1,3 +1,5 @@
+// DO NOT #include this file alone, `#include <InterpretConst.h>` instead.
+
 // >>> Include headers required by this lib's implementation
 
 #include <assert.h>
@@ -8,6 +10,9 @@
 #include <StringHelper.h>
 #include <snTprintf.h>
 #include <snTcat.h>
+
+#include <TScalableArray.h>
+
 // <<< Include headers required by this lib's implementation
 
 
@@ -642,6 +647,72 @@ CONSTVAL_t CInterpretConst::NamesToVal(const TCHAR *names, bool *p_is_err) const
 	return retval;
 }
 
+//////// Implement itc_ReleaseGlobalMem() ////////
+
+class ItcRegistry
+{
+public:
+	int Add(CInterpretConst** ppItcobj)
+	{
+		int eles = msa_ppItc.CurrentEles();
+		msa_ppItc.SetEleQuan(eles+1);
+		msa_ppItc[eles] = ppItcobj;
+
+		return eles+1;
+	}
+	
+	int Add_Enum2ValMerge(Enum2Val_merge **ppMerge)
+	{
+		int eles = msa_ppMerge.CurrentEles();
+		msa_ppMerge.SetEleQuan(eles+1);
+		msa_ppMerge[eles] = ppMerge;
+
+		return eles+1;
+	}
+
+	void ReleaseAll()
+	{
+		int eles = msa_ppItc.CurrentEles();
+		for(int i=0; i<eles; i++)
+		{
+			CInterpretConst *pItcobj = *msa_ppItc[i];
+			delete pItcobj;
+			*msa_ppItc[i] = nullptr;
+		}
+		msa_ppItc.DeleteAllEles();
+
+		eles = msa_ppMerge.CurrentEles();
+		for(int i=0; i<eles; i++)
+		{
+			Enum2Val_merge *pMerge = *msa_ppMerge[i];
+			delete pMerge;
+			*msa_ppMerge[i] = nullptr;
+		}
+		msa_ppMerge.DeleteAllEles();
+	}
+
+private:
+	TScalableArray<CInterpretConst**> msa_ppItc;
+	TScalableArray<Enum2Val_merge**> msa_ppMerge;
+};
+
+ItcRegistry g_itcreg;
+
+
+int itc_RegisterOneObj(CInterpretConst** ppItcobj)
+{
+	return g_itcreg.Add(ppItcobj);
+}
+
+int itc_RegisterOneMerge(Enum2Val_merge **ppMerge)
+{
+	return g_itcreg.Add_Enum2ValMerge(ppMerge);
+}
+
+void itc_ReleaseAllMem()
+{
+	g_itcreg.ReleaseAll();
+}
 
 
 } // namespace itc

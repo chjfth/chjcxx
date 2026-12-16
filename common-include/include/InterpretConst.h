@@ -1,7 +1,7 @@
 #ifndef __CHHI__InterpretConst_h_
 #define __CHHI__InterpretConst_h_
 #define __CHHI__InterpretConst_h_created_ 20251208
-#define __CHHI__InterpretConst_h_updated_ 20261211
+#define __CHHI__InterpretConst_h_updated_ 20261216
 
 
 // Note: The API interface code(not implementation code) should ONLY rely on 
@@ -145,6 +145,7 @@ namespace itc {                        // API namespace
 			_ctor(ar, eles, valfmt);
 		}
 
+/*
 		template<size_t eles1, size_t eles2>
 		CInterpretConst(
 			const Enum2Val_st (&ar1)[eles1], 
@@ -152,15 +153,18 @@ namespace itc {                        // API namespace
 			const TCHAR *valfmt=nullptr)
 		{
 			// to-test
-			Enum2Val_merge *ar_e2vmerge = new Enum2Val_merge(
+			Enum2Val_merge *e2vmerge = new Enum2Val_merge(
 				ar1, eles1, ar2, eles2,
-				nullptr, 0); // this Enum2Val_merge object will not be deleted, by design
-			_ctor(ar_e2vmerge->get_array(), ar_e2vmerge->count(), valfmt);
+				nullptr, 0); // this Enum2Val_merge object can NOT be deleted, BAD!!! Don't use it!
+			_ctor(e2vmerge->get_array(), e2vmerge->count(), valfmt);
 		}
 
-		CInterpretConst(const Enum2Val_merge *ar_e2vmerge, const TCHAR *valfmt=nullptr)
+		// [2026-12-16] Use ITC_MAKE_OBJECT_Enum2Val_merge2() instead
+*/
+
+		CInterpretConst(const Enum2Val_merge *e2vmerge, const TCHAR *valfmt=nullptr)
 		{
-			_ctor(ar_e2vmerge->get_array(), ar_e2vmerge->count(), valfmt);
+			_ctor(e2vmerge->get_array(), e2vmerge->count(), valfmt);
 		}
 
 		//
@@ -358,17 +362,58 @@ namespace itc {                        // API namespace
 #define ITC_NAMEPAIR(macroname) { _T( #macroname ) , (itc::CONSTVAL_t)macroname }
 
 
+typedef CInterpretConst const * PC_ItcObj; // not-used yet
+
+int itc_RegisterOneObj(CInterpretConst** ppItcobj); // internal use
+int itc_RegisterOneMerge(Enum2Val_merge **ppMerge); // internal use
+
+
+void itc_ReleaseAllMem(); // public function
+// -- Release global/static memory allocated by each ITC_MAKE_OBJECT().
+//    So that, after calling it, MemDust will not detect any memory leak from ITC.
+//    This function can be called anytime amid program execution, and 
+//    the released memory will be reallocated when necessary.
+
+
 #define ITC_MAKE_OBJECT(itcobj_name, ...) \
 	const itc::CInterpretConst& itcobj_name() \
 	{ \
-		static const itc::CInterpretConst sobj(__VA_ARGS__); \
-		return sobj; \
+		static itc::CInterpretConst *s_pItc = nullptr; \
+		if(!s_pItc) { \
+			s_pItc = new itc::CInterpretConst(__VA_ARGS__); \
+			itc::itc_RegisterOneObj(&s_pItc); \
+		} \
+		return *s_pItc; \
 	}
 
-#define ITC_MAKE_OBJECT_NOW(itcobj_name, ...) \
-	ITC_MAKE_OBJECT(itcobj_name, __VA_ARGS__) \
-	const itc::CInterpretConst& nowref_ ## itcobj_name = itcobj_name();
-	// [2026-12-11] ITC_MAKE_OBJECT_NOW() works with MemDust memleak detection.
+#define ITC_MAKE_OBJECT_Enum2Val_merge(itcobj_name, ITCF_xxx, ...) \
+	const itc::CInterpretConst& itcobj_name() \
+	{ \
+		static itc::Enum2Val_merge *s_pMerge = nullptr;\
+		if(!s_pMerge) { \
+			s_pMerge = new itc::Enum2Val_merge(__VA_ARGS__);\
+			itc::itc_RegisterOneMerge(&s_pMerge);\
+		} \
+		static itc::CInterpretConst *s_pItc = nullptr; \
+		if(!s_pItc) { \
+			s_pItc = new itc::CInterpretConst(s_pMerge, ITCF_xxx); \
+			itc::itc_RegisterOneObj(&s_pItc); \
+		} \
+		return *s_pItc; \
+	}
+
+#define ITC_MAKE_OBJECT_Enum2Val_merge2(itcobj_name, _e2v_1, _e2v_2, ITCF_xxx) \
+	ITC_MAKE_OBJECT_Enum2Val_merge(itcobj_name, ITCF_xxx, \
+		_e2v_1, ARRAY_SIZE(_e2v_1), \
+		_e2v_2, ARRAY_SIZE(_e2v_2), \
+		nullptr, 0)
+
+#define ITC_MAKE_OBJECT_Enum2Val_merge3(itcobj_name, _e2v_1, _e2v_2, _e2v_3, ITCF_xxx) \
+	ITC_MAKE_OBJECT_Enum2Val_merge(itcobj_name, ITCF_xxx, \
+		_e2v_1, ARRAY_SIZE(_e2v_1), \
+		_e2v_2, ARRAY_SIZE(_e2v_2), \
+		_e2v_3, ARRAY_SIZE(_e2v_3), \
+		nullptr, 0)
 
 
 #define ITCS( val, itcobj) \
