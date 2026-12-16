@@ -304,6 +304,7 @@ bool CInterpretConst::ensure_unique_masks()
 
 		bool ok_unique_mask	= is_unique_mask(accum_masks, m_arGroups[sec].GroupMask);
 		assert(ok_unique_mask);
+		// -- Failure reason: a _b2v_xxx[] array contains duplicate values. 
 
 		if(!ok_unique_mask)
 			return false;
